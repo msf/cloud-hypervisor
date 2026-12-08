@@ -2299,6 +2299,12 @@ impl Vm {
     }
 
     pub fn add_pmem(&mut self, mut pmem_cfg: PmemConfig) -> Result<PciDeviceInfo> {
+        // Persistent memory devices are not supported with SEV-SNP.
+        #[cfg(feature = "sev_snp")]
+        if self.config.lock().unwrap().is_sev_snp_enabled() {
+            return Err(Error::ConfigValidation(ValidationError::SevSnpNoPmem));
+        }
+
         let pci_device_info = self
             .device_manager
             .lock()
